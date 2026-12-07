@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+server/.env
+client/.env
+ml-engine/.env
+.venv/
+__pycache__/
+*.pyc
+.vercel/
+*.log
+.DS_Store

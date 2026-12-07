@@ -1,0 +1,185 @@
+/**
+ * Curated dataset of 105 realistic activities across 10 categories
+ * tailored for students and young adults (16-25).
+ */
+
+export const ALL_ACTIVITY_CATEGORIES = [
+  'technology',
+  'ai',
+  'programming',
+  'fitness',
+  'reading',
+  'creativity',
+  'music',
+  'entertainment',
+  'learning',
+  'personal_development',
+];
+
+const RAW_SEEDS = {
+  technology: [
+    ['Home Network Speed & DNS Audit', 'Benchmark Wi-Fi dead zones, test 1.1.1.1 vs ISP DNS latency, and optimize router placement.', 25, 'beginner', ['networking', 'hardware', 'wifi', 'optimization'], 'topic'],
+    ['Linux Terminal Power-User Sprint', 'Practice grep, awk, pipes, and shell aliases to speed up everyday file navigation.', 30, 'intermediate', ['linux', 'cli', 'terminal', 'productivity'], 'learning_path'],
+    ['Build a Browser Bookmarklet Tool', 'Write a 15-line JavaScript bookmarklet that extracts article reading time or cleans page clutter.', 20, 'beginner', ['web', 'browser', 'javascript', 'automation'], 'discover'],
+    ['Explore How WebSockets Power Real-Time Apps', 'Inspect live WebSocket frames in DevTools on a chat or stock ticker app and trace event payloads.', 30, 'intermediate', ['websockets', 'realtime', 'devtools', 'architecture'], 'topic'],
+    ['Digital Security & Password Hygiene Upgrade', 'Audit reused credentials, enable passkeys/2FA on core accounts, and configure a password manager.', 35, 'beginner', ['cybersecurity', 'privacy', 'security', '2fa'], 'discover'],
+    ['Compare Edge Computing vs Cloud Functions', 'Read a crisp architecture breakdown and sketch when to run code at the edge versus origin servers.', 25, 'intermediate', ['cloud', 'edge', 'serverless', 'systems'], 'topic'],
+    ['Raspberry Pi / Microcontroller Project Blueprint', 'Design a parts list and wiring diagram for a desk weather display or plant moisture sensor.', 45, 'intermediate', ['iot', 'hardware', 'arduino', 'electronics'], 'challenge'],
+    ['Inspect Accessibility (a11y) on Your Favorite Site', 'Run Lighthouse and keyboard-tab audits to spot ARIA, focus-ring, and contrast improvements.', 20, 'beginner', ['accessibility', 'web', 'ux', 'auditing'], 'discover'],
+    ['Containerize a Tiny Express App with Docker', 'Write a multi-stage Dockerfile and run a local container cleanly with port mapping.', 45, 'intermediate', ['docker', 'devops', 'containers', 'deployment'], 'learning_path'],
+    ['GitHub Profile & Pin-Repo Polish', 'Refresh a project README with architecture notes, screenshots, and clear local setup steps.', 20, 'beginner', ['github', 'portfolio', 'documentation', 'career'], 'discover'],
+    ['Explore Spatial Computing & WebXR Demos', 'Try interactive WebXR scenes in the browser and study how 3D coordinate frames map to user input.', 30, 'beginner', ['ar', 'vr', 'webxr', '3d'], 'topic'],
+  ],
+  ai: [
+    ['Prompt Engineering: Structured JSON Extraction', 'Design a system prompt that reliably extracts deadlines and action items from messy class emails.', 25, 'beginner', ['prompts', 'llm', 'json', 'gemini'], 'learning_path'],
+    ['Build a Mini Document Q&A with Embeddings', 'Compute text embeddings for 5 study notes and rank answers using cosine similarity.', 45, 'intermediate', ['rag', 'embeddings', 'cosine-similarity', 'nlp'], 'challenge'],
+    ['Compare Zero-Shot vs Few-Shot Classification', 'Test how adding 3 concrete examples transforms LLM accuracy on sentiment or intent tagging.', 20, 'beginner', ['few-shot', 'llm', 'nlp', 'evaluation'], 'discover'],
+    ['AI Ethics Case Study: Algorithmic Fairness', 'Examine a real hiring or recommendation bias case study and list 3 mitigation guardrails.', 30, 'beginner', ['ai-ethics', 'fairness', 'society', 'policy'], 'topic'],
+    ['Train a Tiny Digit Classifier in Scikit-learn', 'Load digits dataset, split train/test, fit LogisticRegression or SVM, and plot confusion matrix.', 40, 'intermediate', ['machine-learning', 'scikit-learn', 'classification', 'python'], 'learning_path'],
+    ['Visualize Attention Mechanisms Intuitively', 'Walk through an interactive transformer explainer to see how self-attention links words across context.', 30, 'intermediate', ['transformers', 'deep-learning', 'attention', 'nlp'], 'topic'],
+    ['Create an AI Study Flashcard Generator', 'Turn a lecture summary into spaced-repetition Q&A pairs using controlled prompt templates.', 20, 'beginner', ['study', 'flashcards', 'ai-tools', 'productivity'], 'discover'],
+    ['Explore Multimodal Vision-Language Prompts', 'Test how AI interprets hand-drawn UI wireframes or whiteboard diagrams into clean specs.', 25, 'beginner', ['multimodal', 'vision', 'ui', 'prototyping'], 'discover'],
+    ['TF-IDF Recommender From Scratch', 'Vectorize movie or book blurbs with TfidfVectorizer and inspect top cosine matches.', 35, 'intermediate', ['tfidf', 'recommenders', 'scikit-learn', 'ml'], 'learning_path'],
+    ['Audit AI Hallucinations & Grounding Techniques', 'Experiment with retrieval grounding and strict citation rules to minimize fabricated facts.', 30, 'intermediate', ['grounding', 'rag', 'reliability', 'ai'], 'topic'],
+    ['Design an Autonomous Agent Workflow Diagram', 'Map triggers, tools, memory, and human-approval gates for an everyday student assistant.', 25, 'beginner', ['agents', 'workflows', 'automation', 'systems'], 'challenge'],
+  ],
+  programming: [
+    ['Build a CLI Weather Fetcher in Node or Python', 'Call a public no-key weather API, parse hourly temps, and format a clean terminal summary.', 30, 'beginner', ['api', 'cli', 'python', 'javascript'], 'discover'],
+    ['Solve 2 Sliding-Window Algorithm Puzzles', 'Practice two-pointer / sliding-window patterns with dry-run trace tables on paper first.', 40, 'intermediate', ['algorithms', 'dsa', 'interviews', 'coding'], 'learning_path'],
+    ['CSS Micro-Interaction Lab: Tactile SaaS Button', 'Craft springy hover/active states and accessible focus rings in pure CSS or Tailwind.', 20, 'beginner', ['css', 'frontend', 'ui', 'tailwind'], 'challenge'],
+    ['SQL Join & Aggregation Playground', 'Query a sample music or movie database using GROUP BY, HAVING, and LEFT JOIN.', 35, 'beginner', ['sql', 'databases', 'analytics', 'backend'], 'learning_path'],
+    ['Write Unit Tests for a Utility Module', 'Practice edge-case test design (empty inputs, boundaries, errors) using Node test runner or pytest.', 30, 'intermediate', ['testing', 'tdd', 'quality', 'software'], 'discover'],
+    ['Refactor a Function Using Clean Early Returns', 'Take a nested if/else block from an old project and simplify it into readable single-purpose helpers.', 20, 'beginner', ['refactoring', 'clean-code', 'best-practices', 'readability'], 'discover'],
+    ['Build a Debounced Live Search Component', 'Implement a reusable React hook that debounces keystrokes and cancels stale fetch calls.', 35, 'intermediate', ['react', 'hooks', 'frontend', 'performance'], 'challenge'],
+    ['Explore Rust Ownership in 30 Minutes', 'Read the core ownership & borrowing rules and compile 3 tiny pointer examples.', 30, 'intermediate', ['rust', 'systems', 'memory', 'languages'], 'topic'],
+    ['Create a REST API Rate-Limiter Middleware', 'Build an in-memory sliding-window request limiter in Express and test 429 responses.', 45, 'advanced', ['express', 'nodejs', 'backend', 'security'], 'challenge'],
+    ['Debug Memory Leaks Using Chrome DevTools', 'Record a heap snapshot on a web app, spot detached DOM nodes, and verify cleanup.', 40, 'advanced', ['debugging', 'performance', 'devtools', 'javascript'], 'topic'],
+    ['Build a Markdown-to-HTML Mini Parser', 'Write a small regex/tokenizer script converting headings, bold, and lists into clean HTML.', 45, 'intermediate', ['parsing', 'strings', 'compilers', 'coding'], 'challenge'],
+  ],
+  fitness: [
+    ['15-Min Desk-Reset Mobility & Posture Flow', 'Release tight shoulders, neck, and hip flexors after long laptop study sessions.', 15, 'beginner', ['mobility', 'posture', 'stretching', 'recovery'], 'discover'],
+    ['25-Min No-Equipment Apartment HIIT', 'Four rounds of squats, push-ups, mountain climbers, and plank holds with zero gear.', 25, 'intermediate', ['hiit', 'cardio', 'bodyweight', 'workout'], 'discover'],
+    ['Brisk 30-Min Sunset Walk + Hydration Reset', 'Step outside phone-in-pocket for a steady 30-minute walk to clear mental fatigue.', 30, 'beginner', ['walking', 'outdoors', 'cardio', 'mindfulness'], 'discover'],
+    ['Core & Anti-Rotation Stability Circuit', 'Dead-bugs, bird-dogs, hollow holds, and side planks for stronger posture and balance.', 20, 'intermediate', ['core', 'strength', 'balance', 'calisthenics'], 'challenge'],
+    ['Beginner 5K Couch-to-Stride Interval Run', 'Alternate 2 minutes easy jog with 90 seconds brisk walk for 25 minutes.', 25, 'beginner', ['running', 'endurance', 'outdoors', 'cardio'], 'learning_path'],
+    ['Upper-Body Calisthenics Progression', 'Practice scapular pull-ups, incline push-ups, and controlled negative reps.', 35, 'intermediate', ['calisthenics', 'strength', 'upper-body', 'fitness'], 'discover'],
+    ['Evening Yoga Wind-Down for Better Sleep', 'Gentle child pose, supine twists, and 4-7-8 breathing before bed.', 20, 'beginner', ['yoga', 'sleep', 'flexibility', 'recovery'], 'discover'],
+    ['Jump Rope Rhythm & Footwork Session', 'Ten 1-minute rounds focusing on light calf bounce and boxer-step coordination.', 20, 'intermediate', ['cardio', 'coordination', 'conditioning', 'agility'], 'challenge'],
+    ['Ankle & Knee Longevity Warm-Up Lab', 'Tibialis raises, split squats, and calf stretches for runners and court athletes.', 20, 'beginner', ['mobility', 'injury-prevention', 'legs', 'athletics'], 'learning_path'],
+    ['Track Daily Hydration & Protein Baseline', 'Audit today’s water intake and plan 2 quick high-protein student-friendly meals.', 15, 'beginner', ['nutrition', 'hydration', 'habits', 'health'], 'discover'],
+    ['45-Min Full-Body Dumbbell Strength Session', 'Goblet squats, Romanian deadlifts, overhead press, and rows with controlled tempo.', 45, 'advanced', ['strength', 'weights', 'gym', 'hypertrophy'], 'discover'],
+  ],
+  reading: [
+    ['Read One Long-Form Science Essay', 'Pick a curated essay from Aeon, Quanta, or Nautilus and highlight 3 surprising ideas.', 25, 'beginner', ['essays', 'science', 'nonfiction', 'curiosity'], 'discover'],
+    ['Active Reading Sprint: 20 Pages + 3 Margin Notes', 'Read 20 pages of your current book with a sticky-note summary after each chapter.', 30, 'beginner', ['books', 'notes', 'focus', 'literature'], 'discover'],
+    ['Explore Classic Sci-Fi Short Story', 'Read a tight 15-page story by Ted Chiang, Ursula K. Le Guin, or Isaac Asimov.', 30, 'beginner', ['sci-fi', 'fiction', 'storytelling', 'imagination'], 'topic'],
+    ['Synthesize 3 Articles on One Emerging Trend', 'Compare perspectives from three tech or culture newsletters and write a 4-line synthesis.', 35, 'intermediate', ['journalism', 'synthesis', 'research', 'reading'], 'learning_path'],
+    ['Read & Annotate a Research Paper Abstract + Intro', 'Practice skimming academic papers efficiently: abstract, figures, conclusion, then methods.', 25, 'intermediate', ['research', 'academic', 'papers', 'study'], 'learning_path'],
+    ['Poetry & Spoken Word Deep Dive', 'Read 5 contemporary poems aloud to appreciate cadence, imagery, and compressed meaning.', 15, 'beginner', ['poetry', 'literature', 'creativity', 'language'], 'topic'],
+    ['Biographies of Builders: 25-Min Chapter', 'Read a chapter from a founder, scientist, or artist biography and note one key decision.', 25, 'beginner', ['biography', 'history', 'inspiration', 'books'], 'discover'],
+    ['Philosophy in 20 Minutes: Stoic & Modern Ethics', 'Read a short primary excerpt from Marcus Aurelius or Hannah Arendt with reflection.', 20, 'intermediate', ['philosophy', 'ethics', 'thinking', 'classics'], 'topic'],
+    ['Build a Personal "To-Read" Curated Shelf', 'Organize 6 books across fiction, craft, and career for the next semester.', 15, 'beginner', ['books', 'curation', 'planning', 'reading'], 'discover'],
+    ['Speed vs Depth: Comparative Reading Exercise', 'Read one news briefing fast, then spend 20 uninterrupted minutes on one deep chapter.', 30, 'beginner', ['focus', 'attention', 'reading', 'habits'], 'challenge'],
+  ],
+  creativity: [
+    ['300-Word Micro-Fiction Sprint', 'Write a complete scene set in a rainy train station or late-night campus cafe.', 25, 'beginner', ['writing', 'fiction', 'storytelling', 'creative'], 'challenge'],
+    ['One-Screen UI Redesign in Figma or Paper', 'Pick an everyday utility screen (weather or transit) and sketch a cleaner visual hierarchy.', 45, 'intermediate', ['ui-design', 'figma', 'typography', 'layout'], 'challenge'],
+    ['15-Min Golden-Hour Shadow Photography', 'Capture 5 intentional phone photos exploring leading lines, reflections, and warm shadows.', 15, 'beginner', ['photography', 'visual', 'camera', 'art'], 'discover'],
+    ['Isometric Sketching & Perspective Warm-Up', 'Draw 6 everyday objects (mug, headphones, sneaker) on dot-grid paper in 20 minutes.', 20, 'beginner', ['drawing', 'sketching', 'illustration', 'art'], 'discover'],
+    ['Color Palette Extraction Lab', 'Sample 5 cohesive color palettes from film stills or nature photos and test WCAG contrast.', 25, 'beginner', ['color', 'design', 'branding', 'visual'], 'learning_path'],
+    ['30-Second Storyboard Concept', 'Sketch a 6-panel storyboard for a mini product teaser or short animated loop.', 30, 'intermediate', ['video', 'storyboarding', 'film', 'creativity'], 'challenge'],
+    ['Origami Modular Cube Craft Break', 'Fold 6 Sonobe paper units with sticky notes and assemble a crisp geometric cube.', 25, 'beginner', ['crafts', 'origami', 'hands-on', 'relaxation'], 'discover'],
+    ['Creative Constraint Collage', 'Make a visual moodboard combining typography, textures, and 3 bold accent colors.', 35, 'beginner', ['collage', 'moodboard', 'graphic-design', 'art'], 'discover'],
+    ['Write a 1-Minute Stand-Up or Storytelling Bit', 'Structure a setup, escalation, and punchline around a relatable college moment.', 20, 'intermediate', ['writing', 'humor', 'speaking', 'storytelling'], 'challenge'],
+    ['Generative Art with p5.js Spirals', 'Write 25 lines of p5.js code generating colorful geometric flow-fields.', 40, 'intermediate', ['generative-art', 'p5js', 'coding', 'creative'], 'challenge'],
+    ['Minimalist Poster Typography Challenge', 'Design an event poster using only 2 font weights, a strict grid, and zero photos.', 45, 'advanced', ['typography', 'posters', 'graphic-design', 'layout'], 'challenge'],
+  ],
+  music: [
+    ['30-Min Lo-Fi 8-Bar Beat Sketch', 'Layer a dusty drum groove, warm electric piano chords, and vinyl texture in BandLab or DAW.', 30, 'beginner', ['producing', 'lofi', 'beats', 'daw'], 'challenge'],
+    ['Ear Training: Intervals & Chord Quality', 'Spend 15 minutes identifying major, minor, 7th, and suspended chords by ear.', 15, 'beginner', ['ear-training', 'theory', 'music', 'practice'], 'learning_path'],
+    ['Learn One Acoustic Chord Progression', 'Practice smooth transitions between Am7, Fmaj7, C, and G on guitar or keyboard.', 25, 'beginner', ['guitar', 'piano', 'chords', 'instrument'], 'discover'],
+    ['Active Listening: Track Layer Breakdown', 'Listen to a favorite song twice—isolating bassline, percussion pocket, and vocal harmonies.', 20, 'beginner', ['listening', 'production', 'arrangement', 'music'], 'discover'],
+    ['Write an 8-Line Lyric Hook or Verse', 'Pick a rhythm and write 8 imagery-rich lines using internal rhyme.', 20, 'beginner', ['songwriting', 'lyrics', 'creativity', 'music'], 'challenge'],
+    ['Explore Synth Sound Design Basics', 'Shape a warm pad and a punchy pluck by adjusting oscillators, cutoff filter, and ADSR envelope.', 35, 'intermediate', ['synth', 'sound-design', 'electronic', 'audio'], 'learning_path'],
+    ['Genre Discovery: 45-Min Deep Album Listen', 'Listen start-to-finish to a classic jazz, funk, or ambient album you have never heard.', 45, 'beginner', ['albums', 'jazz', 'discovery', 'chill'], 'discover'],
+    ['Poly-Rhythm Clapping & Metronome Drill', 'Practice 3-against-2 rhythms at 70 BPM to sharpen internal timing.', 15, 'intermediate', ['rhythm', 'percussion', 'timing', 'practice'], 'challenge'],
+    ['Sample Chopping & Tempo Match Mini-Lab', 'Slice a public-domain soul or piano phrase and rearrange it over a fresh drum break.', 40, 'intermediate', ['sampling', 'hiphop', 'beats', 'daw'], 'challenge'],
+    ['Curate a Focus & Deep-Work Instrumental Mix', 'Sequence 8 zero-lyric tracks matching a steady 90-minute study arc.', 20, 'beginner', ['playlists', 'curation', 'focus', 'music'], 'discover'],
+  ],
+  entertainment: [
+    ['Award-Winning Short Film + Director Notes', 'Watch a 15-minute animated or indie short on Vimeo Staff Picks and reflect on pacing.', 25, 'beginner', ['cinema', 'short-film', 'indie', 'film'], 'discover'],
+    ['Daily Logic & Geography Puzzle Sprint', 'Play one timed round of GeoGuessr, Connections, or nonograms as a clean brain break.', 20, 'beginner', ['puzzles', 'games', 'trivia', 'geography'], 'discover'],
+    ['Video Essay Breakdown: How Great Scenes Work', 'Watch a thoughtful cinema or game-design video essay on visual storytelling.', 25, 'beginner', ['video-essay', 'film', 'game-design', 'analysis'], 'topic'],
+    ['Solo Board-Game or Chess Rapid Match', 'Play two 10-minute rapid chess games and review your single biggest tactical mistake.', 25, 'intermediate', ['chess', 'strategy', 'games', 'logic'], 'discover'],
+    ['Explore World Street-Food Documentary', 'Watch a 30-minute culinary documentary episode exploring regional flavors and culture.', 30, 'beginner', ['food', 'travel', 'culture', 'documentary'], 'discover'],
+    ['Live Tiny Desk / Acoustic Concert Break', 'Enjoy an unedited 20-minute live studio session with zero multitasking.', 20, 'beginner', ['concerts', 'music', 'live', 'relaxation'], 'discover'],
+    ['Interactive Fiction / Mystery Mini-Adventure', 'Spend 30 minutes playing a story-rich text or detective mystery game.', 30, 'beginner', ['gaming', 'narrative', 'mystery', 'interactive'], 'topic'],
+    ['Comedy Special Clip & Craft Analysis', 'Watch a crisp 20-minute stand-up set and notice callbacks and timing.', 20, 'beginner', ['comedy', 'entertainment', 'timing', 'relaxation'], 'discover'],
+    ['Virtual Museum & Architecture Tour', 'Take an interactive 3D walkthrough of a famous museum or brutalist landmark.', 25, 'beginner', ['museums', 'architecture', 'art', 'travel'], 'topic'],
+    ['Host a 30-Min Music Trivia Round with Friends', 'Pick a decade or genre and quiz friends using 30-second song intros.', 30, 'beginner', ['social', 'trivia', 'music', 'friends'], 'challenge'],
+  ],
+  learning: [
+    ['Feynman Technique: Teach One Hard Concept', 'Write a jargon-free 5-sentence explanation of a tough class concept and spot gaps.', 20, 'beginner', ['study', 'feynman', 'memory', 'clarity'], 'discover'],
+    ['Behavioral Economics in Everyday Apps', 'Explore default bias, loss aversion, and habit loops—and audit 2 apps on your phone.', 35, 'beginner', ['psychology', 'economics', 'product', 'critical-thinking'], 'topic'],
+    ['Build a 50/30/20 Student Budget Sheet', 'Map monthly income, essentials, flexible spending, and savings in a clean spreadsheet.', 30, 'beginner', ['finance', 'budgeting', 'life-skills', 'spreadsheets'], 'learning_path'],
+    ['World History Micro-Documentary + Map Notes', 'Explore the Silk Road or Printing Press revolution and map 3 ripple effects.', 30, 'beginner', ['history', 'culture', 'geography', 'learning'], 'topic'],
+    ['Spaced-Repetition Deck Optimization', 'Clean up Anki or flashcard decks using cloze deletions and concise prompts.', 20, 'beginner', ['memory', 'anki', 'study-skills', 'efficiency'], 'discover'],
+    ['Quantum Computing Basics: Qubits & Superposition', 'Watch a visual primer on qubits vs classical bits and write 3 intuitive analogies.', 30, 'intermediate', ['quantum', 'physics', 'computing', 'science'], 'topic'],
+    ['Conversational Language 20-Min Shadowing', 'Listen to native-speed dialogue in Spanish, Japanese, or French and shadow aloud.', 20, 'beginner', ['languages', 'speaking', 'linguistics', 'practice'], 'learning_path'],
+    ['Data Literacy: Spotting Misleading Charts', 'Examine 4 real-world graphs for truncated axes, cherry-picked baselines, and correlation traps.', 25, 'beginner', ['statistics', 'data', 'critical-thinking', 'media'], 'topic'],
+    ['How Cities Work: Urban Transit & Walkability', 'Study why mixed-use zoning and bike lanes transform student cities.', 30, 'beginner', ['urbanism', 'cities', 'design', 'society'], 'topic'],
+    ['Chemistry of Cooking: Maillard Reaction & Emulsions', 'Learn the kitchen science behind crispy searing and silky sauces.', 25, 'beginner', ['science', 'cooking', 'chemistry', 'practical'], 'discover'],
+    ['Public Speaking Clarity Drill: 2-Min Elevator Pitch', 'Record a 2-minute explanation of your favorite project, watch once, and trim filler words.', 20, 'intermediate', ['communication', 'speaking', 'pitch', 'confidence'], 'challenge'],
+  ],
+  personal_development: [
+    ['Weekly Sunday/Evening Reset & Inbox Zero', 'Clear desktop clutter, archive old tabs, and list top 3 wins for the upcoming week.', 25, 'beginner', ['organization', 'reset', 'habits', 'clarity'], 'discover'],
+    ['Energy & Focus Peak Mapping', 'Log when your energy naturally peaks and dips across morning, afternoon, and night.', 15, 'beginner', ['energy', 'focus', 'self-awareness', 'productivity'], 'discover'],
+    ['Resume Impact-Bullet Upgrade', 'Rewrite 3 project or internship bullets using Action + Metric + Outcome.', 30, 'beginner', ['career', 'resume', 'internships', 'writing'], 'learning_path'],
+    ['Guided 10-Min Box Breathing + Reflection Journal', 'Quiet mental noise with 5 minutes of box breathing followed by 3 gratitude & clarity prompts.', 15, 'beginner', ['mindfulness', 'journaling', 'stress-relief', 'wellness'], 'discover'],
+    ['Digital Minimalism: Phone Home-Screen Audit', 'Move distracting apps off page 1 and set quiet focus schedules for study blocks.', 20, 'beginner', ['digital-wellbeing', 'focus', 'habits', 'minimalism'], 'challenge'],
+    ['LinkedIn & Portfolio Bio Refresh', 'Sharpen your headline and 3-sentence "About" story around what you are building next.', 25, 'beginner', ['career', 'networking', 'branding', 'students'], 'discover'],
+    ['Decision Matrix for an Upcoming Choice', 'Score 2–3 options (electives, clubs, internships) across growth, time cost, and excitement.', 20, 'beginner', ['decisions', 'planning', 'clarity', 'life-skills'], 'discover'],
+    ['Cold-Outreach Mentor Message Draft', 'Draft one polite, specific 4-sentence message to an alumni or builder whose work you admire.', 20, 'intermediate', ['networking', 'mentorship', 'career', 'communication'], 'challenge'],
+    ['Sleep Environment & Wind-Down Checklist', 'Set a consistent screen-dimming cue and tomorrow-outfit prep in 15 minutes.', 15, 'beginner', ['sleep', 'routines', 'health', 'habits'], 'discover'],
+    ['Quarterly Skill Roadmap Blueprint', 'Pick 1 technical skill and 1 creative/health habit to compound over the next 90 days.', 35, 'intermediate', ['goals', 'roadmap', 'growth', 'planning'], 'learning_path'],
+  ],
+};
+
+let counter = 1;
+export const CURATED_ACTIVITIES = Object.entries(RAW_SEEDS).flatMap(([category, entries]) =>
+  entries.map(([title, summary, durationMinutes, difficulty, tags, type], idx) => {
+    const code = `DP-${String(counter++).padStart(3, '0')}`;
+    const energy =
+      difficulty === 'advanced' ? 'high' : durationMinutes <= 20 ? 'low' : 'medium';
+    return {
+      activityCode: code,
+      title,
+      summary,
+      category,
+      type,
+      durationMinutes,
+      difficulty,
+      energy,
+      tags,
+      trending: idx < 2, // top 2 per category surface in Trending Topics
+      steps: [
+        `Set a ${durationMinutes}-minute timer and open what you need for "${title}"`,
+        `Focus on the core hands-on step (${Math.max(10, Math.round(durationMinutes * 0.65))} min)`,
+        'Capture one quick takeaway or completed artifact',
+      ],
+      outcome: `Meaningful progress in ${category.replace('_', ' ')} (${tags.slice(0, 2).join(', ')})`,
+      resources: [
+        {
+          label: `Search guide: ${title}`,
+          url: `https://www.google.com/search?q=${encodeURIComponent(title + ' guide')}`,
+          kind: 'guide',
+        },
+        {
+          label: `Explore ${tags[0]} basics`,
+          url: `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(tags[0])}`,
+          kind: 'reference',
+        },
+      ],
+    };
+  })
+);
