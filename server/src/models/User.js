@@ -29,7 +29,16 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: true,
+      default: null,
+      // Required for email/password accounts; Google-only accounts have no local password.
+      required: function passwordRequired() {
+        return !this.googleId;
+      },
+    },
+    googleId: {
+      type: String,
+      // Sparse + unique: accounts without Google Sign-In simply omit this field.
+      index: { unique: true, sparse: true },
     },
     age: {
       type: Number,

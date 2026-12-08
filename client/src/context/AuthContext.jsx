@@ -61,6 +61,17 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const loginWithGoogle = async (credential) => {
+    const data = await apiRequest('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+    });
+    setStoredToken(data.token);
+    setUser(data.user);
+    if (data.aiStatus) setAiStatus(data.aiStatus);
+    return data.user;
+  };
+
   const logout = () => {
     setStoredToken(null);
     setUser(null);
@@ -76,6 +87,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         loginDemo,
+        loginWithGoogle,
         logout,
         refreshMe,
       }}

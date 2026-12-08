@@ -1,14 +1,13 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
-import { User, VALID_CATEGORIES } from '../models/User.js';
-import { Task } from '../models/Task.js';
+import { OAuth2Client } from 'google-auth-library';
+import { User } from '../models/User.js';
 import { requireAuth, signToken } from '../middleware/auth.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { ensureDemoUser } from '../services/seedService.js';
 import { getAiStatus } from '../services/geminiService.js';
 import { getDatabaseMode } from '../config/db.js';
-import { getTodayDateString } from '../utils/scheduler.js';
-import { computeInitialWeights } from '../utils/preferenceWeights.js';
+import { provisionNewUser } from '../services/userProvisioning.js';
 
 const router = express.Router();
 
@@ -28,75 +27,23 @@ router.post('/register', async (req, res, next) => {
     }
     const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
-      throw new AppError('An account with this email already exists.', 409);
+      const message =
+        existing.googleId && !existing.passwordHash
+          ? 'An account with this email already exists. Please sign in with Google.'
+          : 'An account with this email already exists.';
+      throw new AppError(message, 409);
     }
 
     const passwordHash = await bcrypt.hash(String(password), 10);
-    const selectedCategories = Array.isArray(categories)
-      ? categories.filter((c) => VALID_CATEGORIES.includes(c))
-      : [];
-    const selectedInterests = Array.isArray(interests)
-      ? interests.map((s) => String(s).trim()).filter(Boolean)
-      : [];
-
-    const { categoryWeights, tagWeights } = computeInitialWeights({
-      selectedCategories,
-      interests: selectedInterests,
-    });
-
-    const user = await User.create({
-      name: String(name).trim(),
+    const user = await provisionNewUser({
+      name,
       email: normalizedEmail,
       passwordHash,
-      age: Number(age) || 20,
-      persona: persona || 'student',
-      isDemo: false,
-      onboardingCompleted: false,
-      preferences: {
-        interests: selectedInterests,
-        categories: selectedCategories,
-        learningPreferences: ['Hands-on Projects'],
-        availableFreeTimeMinutes: 60,
-        preferredActivityDuration: 30,
-        dailyStartTime: '08:00',
-        dailyEndTime: '22:00',
-        focusStyle: 'balanced',
-        goals: [],
-      },
-      categoryWeights,
-      tagWeights,
-      streakDays: 0,
-      lastActiveDate: getTodayDateString(),
+      age,
+      persona,
+      categories,
+      interests,
     });
-
-    await user.syncPreferencesCollection();
-
-    // Helpful optional starter tasks (marked source: 'starter', todo) so new users can test PLAN immediately
-    const today = getTodayDateString();
-    await Task.insertMany([
-      {
-        userId: user._id,
-        title: 'Outline your top priority for today',
-        notes: 'Starter example task — edit, schedule, or delete anytime.',
-        category: 'personal',
-        priority: 'medium',
-        status: 'todo',
-        estimatedMinutes: 20,
-        dueDate: today,
-        source: 'starter',
-      },
-      {
-        userId: user._id,
-        title: 'Try a 30-minute DISCOVER activity',
-        notes: 'Starter example — pick a recommended activity that matches your open time.',
-        category: selectedCategories[0] || 'learning',
-        priority: 'low',
-        status: 'todo',
-        estimatedMinutes: 30,
-        dueDate: today,
-        source: 'starter',
-      },
-    ]);
 
     const token = signToken(user._id);
     res.status(201).json({
@@ -121,9 +68,66 @@ router.post('/login', async (req, res, next) => {
       throw new AppError('Invalid email or password.', 401);
     }
 
+    if (!user.passwordHash) {
+      throw new AppError('This account uses Google Sign-In. Please continue with Google.', 401);
+    }
+
     const match = await bcrypt.compare(String(password), user.passwordHash);
     if (!match) {
       throw new AppError('Invalid email or password.', 401);
+    }
+
+    const token = signToken(user._id);
+    res.json({
+      token,
+      user: user.toSafeJSON(),
+      aiStatus: getAiStatus(),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/google', async (req, res, next) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      throw new AppError('Google Sign-In is not configured on the server.', 501);
+    }
+
+    const { credential } = req.body;
+    if (!credential) {
+      throw new AppError('Missing Google credential.', 400);
+    }
+
+    const client = new OAuth2Client(clientId);
+    let payload;
+    try {
+      const ticket = await client.verifyIdToken({ idToken: String(credential), audience: clientId });
+      payload = ticket.getPayload();
+    } catch {
+      throw new AppError('Google sign-in could not be verified. Please try again.', 401);
+    }
+
+    const email = String(payload?.email || '').toLowerCase().trim();
+    if (!email || !payload?.email_verified) {
+      throw new AppError('Your Google account email is not verified.', 401);
+    }
+
+    let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email }] });
+    if (user) {
+      // Link the Google identity to an existing email/password account on first Google sign-in.
+      if (!user.googleId) {
+        user.googleId = payload.sub;
+        await user.save();
+      }
+    } else {
+      user = await provisionNewUser({
+        name: payload.name || email.split('@')[0],
+        email,
+        googleId: payload.sub,
+        persona: 'student',
+      });
     }
 
     const token = signToken(user._id);

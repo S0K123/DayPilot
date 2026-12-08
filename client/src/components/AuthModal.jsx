@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Sparkles, X, ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { CATEGORY_META, DISCOVER_CATEGORIES } from '../lib/theme';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function AuthModal({ isOpen, initialMode = 'login', onClose }) {
-  const { login, register, loginDemo } = useAuth();
+  const { login, register, loginDemo, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -61,6 +62,19 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }) {
     }
   };
 
+  const handleGoogle = async (credential) => {
+    setError('');
+    setBusy(true);
+    try {
+      await loginWithGoogle(credential);
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
       <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
@@ -102,6 +116,17 @@ export function AuthModal({ isOpen, initialMode = 'login', onClose }) {
           </div>
           <ArrowRight className="h-4 w-4 text-indigo-600" />
         </button>
+
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+          <div className="mb-4">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-slate-200" />
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">or</span>
+              <span className="h-px flex-1 bg-slate-200" />
+            </div>
+            <GoogleSignInButton onCredential={handleGoogle} onError={setError} />
+          </div>
+        )}
 
         <div className="mb-4 flex rounded-xl bg-slate-100 p-1">
           <button
